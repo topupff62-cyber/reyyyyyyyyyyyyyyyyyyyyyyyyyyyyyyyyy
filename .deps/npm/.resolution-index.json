@@ -1,0 +1,10 @@
+{
+  "contracts/ProofOfExistence.sol": {
+    "__sources__": {
+      "contracts/ProofOfExistence.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.0;\r\n\r\ncontract ProofOfExistence {\r\n\r\n    struct Document {\r\n        address owner;\r\n        uint256 timestamp;\r\n    }\r\n\r\n    // mapping hash dokumen ke data\r\n    mapping(bytes32 => Document) private documents;\r\n\r\n    // event untuk log blockchain\r\n    event DocumentRegistered(\r\n        bytes32 documentHash,\r\n        address owner,\r\n        uint256 timestamp\r\n    );\r\n\r\n    // fungsi menyimpan hash dokumen\r\n    function registerDocument(bytes32 _hash) public {\r\n\r\n        require(\r\n            documents[_hash].timestamp == 0,\r\n            \"Dokumen sudah terdaftar\"\r\n        );\r\n\r\n        documents[_hash] = Document(\r\n            msg.sender,\r\n            block.timestamp\r\n        );\r\n\r\n        emit DocumentRegistered(\r\n            _hash,\r\n            msg.sender,\r\n            block.timestamp\r\n        );\r\n    }\r\n\r\n    // cek apakah dokumen ada\r\n    function verifyDocument(bytes32 _hash)\r\n        public\r\n        view\r\n        returns(address owner, uint256 timestamp)\r\n    {\r\n        require(\r\n            documents[_hash].timestamp != 0,\r\n            \"Dokumen tidak ditemukan\"\r\n        );\r\n\r\n        Document memory doc = documents[_hash];\r\n        return (doc.owner, doc.timestamp);\r\n    }\r\n}",
+        "file": "contracts/ProofOfExistence.sol"
+      }
+    }
+  }
+}

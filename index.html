@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Proof of Existence</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers/dist/ethers.min.js"></script>
+</head>
+
+<body>
+  <h2>📄 Notaris Dokumen Mandiri</h2>
+
+  <h3>Input Dokumen</h3>
+  <textarea id="document" placeholder="Masukkan isi dokumen"></textarea>
+  <br><br>
+
+  <button onclick="register()">Daftarkan Dokumen</button>
+
+  <h3>Verifikasi Dokumen</h3>
+  <button onclick="verify()">Cek Dokumen</button>
+
+  <p id="result"></p>
+
+  <script>
+    let contractAddress = "0xd8b934580fcE35a11B58C6D73aDeE468a2833fa8";
+
+    let abi = [
+      "function registerDocument(bytes32 _hash) public",
+      "function verifyDocument(bytes32 _hash) public view returns(address,uint256)"
+    ];
+
+    async function connect() {
+      if (window.ethereum) {
+        await window.ethereum.request({ method: "eth_requestAccounts" });
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+        const signer = provider.getSigner();
+        return new ethers.Contract(contractAddress, abi, signer);
+      } else {
+        alert("Install MetaMask!");
+      }
+    }
+
+    async function register() {
+      const contract = await connect();
+
+      let text = document.getElementById("document").value;
+
+      // hash dokumen
+      let hash = ethers.utils.keccak256(
+        ethers.utils.toUtf8Bytes(text)
+      );
+
+      await contract.registerDocument(hash);
+
+      document.getElementById("result").innerText =
+        "Dokumen berhasil didaftarkan!\nHash: " + hash;
+    }
+
+    async function verify() {
+      const contract = await connect();
+
+      let text = document.getElementById("document").value;
+
+      let hash = ethers.utils.keccak256(
+        ethers.utils.toUtf8Bytes(text)
+      );
+
+      let data = await contract.verifyDocument(hash);
+
+      document.getElementById("result").innerText =
+        "Owner: " + data[0] + "\nTimestamp: " + data[1];
+    }
+  </script>
+</body>
+</html>
